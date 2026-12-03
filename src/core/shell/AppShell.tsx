@@ -6,7 +6,7 @@ import {
   modules as registeredModules,
   requiredCredentialSources,
 } from '../registry'
-import { initTheme, isModuleLocked, useShell } from '../store'
+import { initTheme, isModuleLocked, startCredentialHealthPolling, useShell } from '../store'
 import { Button, EmptyState, Spinner } from '../ui'
 import { CommandPalette } from './CommandPalette'
 import { Sidebar } from './Sidebar'
@@ -17,7 +17,6 @@ export function AppShell() {
   const activePath = useShell((state) => state.activePath)
   const navigate = useShell((state) => state.navigate)
   const setModules = useShell((state) => state.setModules)
-  const refreshCredentialHealth = useShell((state) => state.refreshCredentialHealth)
   const credentialHealth = useShell((state) => state.credentialHealth)
   const navigateToSettings = () => navigate('/settings')
   const [dbReady, setDbReady] = useState(false)
@@ -27,6 +26,8 @@ export function AppShell() {
     initTheme()
   }, [])
 
+  useEffect(() => startCredentialHealthPolling(requiredCredentialSources()), [])
+
   useEffect(() => {
     let cancelled = false
     void (async () => {
@@ -35,7 +36,6 @@ export function AppShell() {
         navigate(readRouteHash(registeredModules[0]?.routes[0]?.path ?? '/'))
         const info = await invoke<{ ready: boolean }>('core:database-info')
         if (!cancelled) setDbReady(Boolean(info?.ready))
-        if (!cancelled) await refreshCredentialHealth(requiredCredentialSources())
       } catch {
         if (!cancelled) setDbReady(false)
       } finally {
@@ -45,7 +45,7 @@ export function AppShell() {
     return () => {
       cancelled = true
     }
-  }, [navigate, refreshCredentialHealth, setModules])
+  }, [navigate, setModules])
 
   const matched = getRoute(activePath)
   const Route = matched?.route.element

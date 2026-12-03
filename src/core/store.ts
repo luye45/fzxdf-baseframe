@@ -109,3 +109,19 @@ export function initTheme(): void {
     if (useShell.getState().theme === 'system') applyTheme('system')
   })
 }
+
+/**
+ * Periodically re-derives credential health so the title-bar light and
+ * module gating flip to "expired" even when the app stays open across a
+ * token's expiry. Returns an unsubscribe function.
+ */
+export function startCredentialHealthPolling(
+  requiredSources: Iterable<string>,
+  intervalMs = 60_000,
+): () => void {
+  const sources = [...requiredSources]
+  const tick = () => void useShell.getState().refreshCredentialHealth(sources)
+  tick()
+  const timer = setInterval(tick, intervalMs)
+  return () => clearInterval(timer)
+}
