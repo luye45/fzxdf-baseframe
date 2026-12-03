@@ -23,8 +23,8 @@ export function isTrustedSender(
 
 export function guard<TArgs extends unknown[], TResult>(
   handler: (...args: TArgs) => TResult | Promise<TResult>,
-): (...args: TArgs) => Promise<IpcResult<TResult>> {
-  return async (...args: TArgs) => {
+): (event: IpcMainInvokeEvent, ...args: TArgs) => Promise<IpcResult<TResult>> {
+  return async (_event: IpcMainInvokeEvent, ...args: TArgs) => {
     try {
       return toIpcResult(await handler(...args))
     } catch (error) {
