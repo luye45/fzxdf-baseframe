@@ -1,8 +1,9 @@
 import type { FeatureModule } from './contract'
 import { exampleModule } from '../features/_example/module'
+import { ojModule } from '../features/oj/module'
 import { settingsModule } from '../features/_settings/module'
 
-export const modules: FeatureModule[] = [exampleModule, settingsModule]
+export const modules: FeatureModule[] = [exampleModule, ojModule, settingsModule]
 
 export function getModule(id: string): FeatureModule | undefined {
   return modules.find((item) => item.id === id)

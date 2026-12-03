@@ -49,6 +49,7 @@ export function AppShell() {
 
   const matched = getRoute(activePath)
   const Route = matched?.route.element
+  const fullBleed = matched?.route.fullBleed ?? false
   const locked = matched ? isModuleLocked(matched.module, credentialHealth) : false
 
   return (
@@ -74,7 +75,13 @@ export function AppShell() {
               />
             </div>
           ) : Route ? (
-            <div className="mx-auto w-full max-w-6xl px-6 py-6">
+            <div
+              className={
+                fullBleed
+                  ? 'h-full w-full'
+                  : 'mx-auto w-full max-w-6xl px-6 py-6'
+              }
+            >
               <Route />
             </div>
           ) : (

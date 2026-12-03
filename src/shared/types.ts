@@ -94,3 +94,17 @@ export interface OjTab {
   title: string
   url: string
 }
+
+export interface OjTabsState {
+  tabs: OjTab[]
+  activeId: string | null
+  navigation: OjNavigationState | null
+}
+
+export interface OjNavigationState {
+  url: string
+  title: string
+  canGoBack: boolean
+  canGoForward: boolean
+  loading: boolean
+}

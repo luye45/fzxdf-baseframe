@@ -6,8 +6,9 @@ import type { MainFeatureContext } from './core/context'
 import { guard } from './core/ipc'
 import { safeLog } from './core/logger'
 import { OjViewManager } from './core/oj-view'
+import { SqliteOjTabRepository } from './core/oj-tabs-repo'
 import { IPC } from '../shared/ipc'
-import type { AppInfo, CredentialHealth, DatabaseInfo } from '../shared/types'
+import type { AppInfo, CredentialHealth, DatabaseInfo, OjTab } from '../shared/types'
 
 let mainWindow: BrowserWindow | null = null
 let ojView: OjViewManager | null = null
@@ -43,10 +44,19 @@ function createWindow(): BrowserWindow {
     void win.loadURL(process.env.VITE_DEV_SERVER_URL)
     if (process.env.FZXDF_DEVTOOLS === '1') win.webContents.openDevTools()
   } else {
-    void win.loadFile(path.join(__dirname, '../../dist/index.html'))
+    const hash = process.env.FZXDF_SMOKE_ROUTE
+    void win.loadFile(
+      path.join(__dirname, '../../dist/index.html'),
+      hash ? { hash } : undefined,
+    )
   }
 
-  ojView = new OjViewManager()
+  ojView = new OjViewManager({
+    repo: db ? new SqliteOjTabRepository(db) : { list: () => [], save: () => {} },
+    onState: (state) => {
+      if (!win.isDestroyed()) win.webContents.send(IPC.ojStateChanged, state)
+    },
+  })
   ojView.attach(win)
 
   if (process.env.FZXDF_SMOKE === '1') {
@@ -148,8 +158,62 @@ function registerCoreIpc(): void {
 }
 
 function registerOjIpc(): void {
-  ipcMain.handle(IPC.ojTabsList, guard(() => []))
-  ipcMain.handle(IPC.ojTabsSave, guard(() => true))
+  ipcMain.handle(IPC.ojTabsList, guard((): OjTab[] => ojView?.snapshot().tabs ?? []))
+  ipcMain.handle(IPC.ojState, guard(() => ojView?.snapshot()))
+  ipcMain.handle(
+    IPC.ojShow,
+    guard(() => {
+      ojView?.setVisible(true)
+      return true
+    }),
+  )
+  ipcMain.handle(
+    IPC.ojTabsOpen,
+    guard((input: unknown) => ojView?.open((input as { url: string }).url)),
+  )
+  ipcMain.handle(
+    IPC.ojTabsClose,
+    guard((input: unknown) => ojView?.close((input as { id: string }).id)),
+  )
+  ipcMain.handle(
+    IPC.ojTabsActivate,
+    guard((input: unknown) => ojView?.activate((input as { id: string }).id)),
+  )
+  ipcMain.handle(
+    IPC.ojNavigate,
+    guard((input: unknown) => {
+      const { action, url } = input as {
+        action: 'back' | 'forward' | 'reload' | 'home' | 'open'
+        url?: string
+      }
+      return ojView?.navigate(action, url)
+    }),
+  )
+  ipcMain.handle(
+    IPC.ojSetBounds,
+    guard((input: unknown) => {
+      const { x, y, width, height } = input as {
+        x: number
+        y: number
+        width: number
+        height: number
+      }
+      ojView?.setBounds({
+        x: Math.round(x),
+        y: Math.round(y),
+        width: Math.max(0, Math.round(width)),
+        height: Math.max(0, Math.round(height)),
+      })
+      return true
+    }),
+  )
+  ipcMain.handle(
+    IPC.ojHide,
+    guard(() => {
+      ojView?.setVisible(false)
+      return true
+    }),
+  )
   ipcMain.handle(
     IPC.ojPartitionClear,
     guard(async () => {

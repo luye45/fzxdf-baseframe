@@ -6,6 +6,7 @@ export interface RouteDefinition {
   path: string
   title: string
   element: ComponentType
+  fullBleed?: boolean
 }
 
 export interface NavItem {
