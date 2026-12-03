@@ -1,0 +1,26 @@
+export const IPC = {
+  appInfo: 'core:app-info',
+  databaseInfo: 'core:database-info',
+  credentialsList: 'core:credentials-list',
+  credentialsSave: 'core:credentials-save',
+  credentialsRemove: 'core:credentials-remove',
+  credentialsHealth: 'core:credentials-health',
+  credentialsHealthAll: 'core:credentials-health-all',
+  logout: 'core:logout',
+  themeSet: 'core:theme-set',
+  ojTabsList: 'oj:tabs-list',
+  ojTabsSave: 'oj:tabs-save',
+  ojPartitionClear: 'oj:partition-clear',
+  lessonsList: 'schedule:lessons-list',
+  classesList: 'schedule:classes-list',
+  classesSave: 'schedule:classes-save',
+  classesRemove: 'schedule:classes-remove',
+  supervisionList: 'supervise:list',
+  supervisionSaveDraft: 'supervise:save-draft',
+  supervisionSubmit: 'supervise:submit',
+  resourcesList: 'resources:list',
+  resourcesUpsert: 'resources:upsert',
+  resourcesToggleFavorite: 'resources:toggle-favorite',
+} as const
+
+export type IpcChannel = (typeof IPC)[keyof typeof IPC]

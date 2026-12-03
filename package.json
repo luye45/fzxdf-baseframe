@@ -1,0 +1,50 @@
+{
+  "name": "fzxdf-baseframe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "教师工作台脚手架：Electron + React + TypeScript 微内核",
+  "type": "module",
+  "main": "dist-electron/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build && electron-builder --config electron-builder.yml",
+    "build:dir": "electron-vite build && electron-builder --dir --config electron-builder.yml",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.main.json",
+    "test": "vitest run",
+    "postinstall": "electron-builder install-app-deps",
+    "preview": "electron-vite preview",
+    "package:mac": "electron-vite build && electron-builder --mac dmg zip --config electron-builder.yml"
+  },
+  "dependencies": {
+    "@tanstack/react-table": "^9.3.1",
+    "@tanstack/react-virtual": "^3.14.31",
+    "better-sqlite3": "^13.2.0",
+    "dayjs": "^1.11.23",
+    "electron-log": "^5.4.4",
+    "electron-store": "^12.0.0",
+    "electron-updater": "^6.8.3",
+    "lucide-react": "^1.86.0",
+    "recharts": "^3.11.3",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.0",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.16",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.0.4",
+    "electron": "42.11.12",
+    "electron-builder": "^26.8.1",
+    "electron-vite": "^6.0.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "tailwindcss": "^4.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.16",
+    "vitest": "^4.1.8"
+  },
+  "author": "luye45"
+}

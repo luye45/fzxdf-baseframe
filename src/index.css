@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif,
+    system-ui, sans-serif;
+  --color-background: #f6f7f9;
+  --color-foreground: #16181d;
+  --color-card: #ffffff;
+  --color-card-foreground: #16181d;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #16181d;
+  --color-primary: #3f5bd9;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #eef0f5;
+  --color-secondary-foreground: #2b2f38;
+  --color-muted: #f0f2f5;
+  --color-muted-foreground: #6b7280;
+  --color-accent: #eef1ff;
+  --color-accent-foreground: #2f46b8;
+  --color-destructive: #dc3b3b;
+  --color-border: #e4e6eb;
+  --color-input: #dfe2e8;
+  --color-ring: #3f5bd9;
+  --color-sidebar: #fbfbfc;
+}
+
+.dark {
+  --color-background: #131519;
+  --color-foreground: #e8eaee;
+  --color-card: #1a1d23;
+  --color-card-foreground: #e8eaee;
+  --color-popover: #1e2127;
+  --color-popover-foreground: #e8eaee;
+  --color-primary: #6d83f2;
+  --color-primary-foreground: #0d1020;
+  --color-secondary: #242832;
+  --color-secondary-foreground: #dfe2e8;
+  --color-muted: #22262e;
+  --color-muted-foreground: #98a0ae;
+  --color-accent: #232a45;
+  --color-accent-foreground: #aab8ff;
+  --color-destructive: #e35d5d;
+  --color-border: #2b2f38;
+  --color-input: #343945;
+  --color-ring: #6d83f2;
+  --color-sidebar: #17191e;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    overflow: hidden;
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-input) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-clip: content-box;
+    background-color: var(--color-input);
+  }
+}

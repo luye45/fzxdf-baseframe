@@ -1,0 +1,37 @@
+appId: cn.fzxdf.workbench
+productName: 教师工作台
+directories:
+  output: release/${version}
+  buildResources: build
+files:
+  - dist
+  - dist-electron
+asar: true
+asarUnpack:
+  - node_modules/better-sqlite3/**
+mac:
+  category: public.app-category.education
+  icon: build/icon.icns
+  identity: null
+  target:
+    - target: dmg
+      arch: [arm64]
+    - target: zip
+      arch: [arm64]
+  artifactName: ${productName}-${version}-${arch}.${ext}
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: ${productName}-${version}-${arch}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+publish:
+  provider: github
+  owner: luye45
+  repo: fzxdf-baseframe
+  releaseType: release
