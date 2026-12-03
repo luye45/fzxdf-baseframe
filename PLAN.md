@@ -142,33 +142,33 @@ OJ 接口契约（后续自研时参考，第一阶段不实现）：
 
 | 阶段 | 仓库 | 内容 | 状态 | 备注 |
 |---|---|---|---|---|
-| 0 | A | 脚手架 / core / registry / create-feature / skill / 示例 / 设计 token | 基本完成 | `electron-vite build` 与 24 项测试通过；缺 initial commit、GitHub 推送、dmg/zip |
-| 1 | B | 派生 workbench；SQLite + 凭证模块 + 加密续期 + 健康面板 | 部分完成 | SQLite、safeStorage 凭证、健康面板、模块置灰已在 A 落地；B 未派生；token 续期未实现 |
-| 2 | B | 适配器基座 + 课表 + 今日 Dashboard | 未开始 | 仅有 `lessons` 表 |
-| 3 | B | OJ webview 容器（网页版 + 多标签 + 独立会话 + 注入点预留） | 部分完成 | 主进程 `OjViewManager`、独立 `persist:oj` 会话、URL 白名单已就绪；渲染层标签/地址栏未实现 |
-| 4 | B | 教学资源库模块 | 未开始 | 仅有 `resources` 表 |
-| 5 | B | 督课 + 评价草稿确认 | 未开始 | 仅有 `supervisions` 表 |
-| 6 | B | Cmd+K / 主题 / 打磨 / 签名打包 / 文档 | 部分完成 | Cmd+K、主题切换、README 已完成；签名、公证、分发文档未做 |
+| 0 | A | 脚手架 / core / registry / create-feature / skill / 示例 / 设计 token | 完成 | initial commit + GitHub 私有模板仓库已推送；`electron-vite build` 与 30 项测试通过；dmg/zip 留待阶段 6 |
+| 1 | B | 派生 workbench；SQLite + 凭证模块 + 加密续期 + 健康面板 | 完成（webview 范围内） | B 已派生并配置 `upstream`；SQLite、safeStorage 凭证、健康面板、模块置灰、健康状态 60s 轮询均落地；OJ 凭证按设计由网页自管，不做 token 续期 |
+| 2 | B | 适配器基座 + 课表 + 今日 Dashboard | 完成 | `LessonSource`/`ResourceSource` 基座 + `ScheduleRepository`（课次/班级/团队绑定）+ 周视图课表页 + 今日 Dashboard 落地 |
+| 3 | B | OJ webview 容器（网页版 + 多标签 + 独立会话 + 注入点预留） | 完成 | 主进程 `OjViewManager`（多标签、open/close/activate、bounds/可见性、SQLite 标签持久化）+ 渲染层工具栏/地址栏/标签条 + 独立 `persist:oj` 会话 + URL 白名单 + `inject()` 预留 |
+| 4 | B | 教学资源库模块 | 完成（本地索引） | `ResourcesRepository`（本地/亿方云/iTeach 来源、收藏）+ 资源库页；外部源同步留待接入具体服务 |
+| 5 | B | 督课 + 评价草稿确认 | 完成（本地草稿流） | `SupervisionRepository` 草稿 → 提交确认流 + 督课页；wowctv/ego lite 接入留待具体服务 |
+| 6 | B | Cmd+K / 主题 / 打磨 / 签名打包 / 文档 | 进行中 | Cmd+K、主题切换、README、PLAN 已完成；签名、公证、dmg/zip 分发待做 |
 | 后续 | A/B | OJ JS 注入 → 自研 API → 班级学情；Windows；旧项目迁移 | 未开始 | — |
 
 ## 11. 当前仓库已落地
 
-- 微内核骨架：契约、静态 registry、hash 路由、命令面板、侧栏、标题栏、状态栏、UI 原语与设计 token。
-- SQLite：better-sqlite3，WAL 模式，v1 迁移建 10 张表。
-- 凭证：safeStorage 加密 vault、JWT 过期时间解析、按 source 聚合健康状态、设置页录入/清除凭证。
+- 微内核骨架：契约（含 `fullBleed` 路由）、静态 registry、hash 路由、命令面板、侧栏、标题栏、状态栏、UI 原语与设计 token。
+- SQLite：better-sqlite3，WAL 模式，v1 迁移建 10 张表；迁移逻辑抽到 electron-free 的 `db-schema.ts` 便于单测。
+- 凭证：safeStorage 加密 vault、JWT 过期时间解析、按 source 聚合健康状态、设置页录入/清除凭证、60s 健康轮询。
 - 模块置灰：`requiresCredentials` 声明 + 健康状态映射，侧栏置灰、命令面板隐藏。
-- OJ 容器基座：独立 `persist:oj` 会话、`*.xdf.cn` https 白名单、`inject()` 预留入口、退出清会话。
-- 测试：24 项通过，覆盖凭证状态、JWT、URL 白名单、脱敏、registry、模块置灰。
+- OJ 容器：独立 `persist:oj` 会话、`*.xdf.cn` https 白名单、多标签工具栏/地址栏/标签条、标签持久化、`inject()` 预留入口、退出清会话。
+- 业务模块：今日 Dashboard、课表（课次/班级）、督课（草稿→确认→提交）、资源库（本地索引/收藏）。
+- 修复：IPC `guard` 之前把 Electron 事件透传给 payload 处理器，导致凭证保存/OJ 导航/bounds 读错参数；现已修正并加回归测试。
+- 测试：30 项（A 脚手架）/ 38 项（B 工作台）通过，覆盖凭证状态、JWT、URL 白名单与归一化、脱敏、registry、模块置灰、schema 与三类仓储。
 
 ## 12. 下一步执行顺序
 
-1. 提交 initial commit，创建并推送 `fzxdf-baseframe` 私有仓库（Template Repository）。
-2. 从 A 派生 `fzxdf-workbench`，配置 `upstream`。
-3. 阶段 1 收尾：凭证续期、健康面板联动刷新。
-4. 阶段 2：适配器基座 + 课表模块 + 今日 Dashboard。
-5. 阶段 3：OJ 渲染层容器（多标签、地址栏、返回/刷新、注入点接入）。
-6. 阶段 4/5：资源库、督课（草稿 → 确认 → 提交）。
-7. 阶段 6：打磨、签名、公证、mac dmg/zip 分发与文档。
+1. 阶段 6 收尾：应用图标/名称打磨、签名与公证、mac dmg/zip 分发、分发文档。
+2. 接入真实外部服务：亿方云/iTeach 资源同步、wowctv/ego lite 督课会话（按各服务接口补齐）。
+3. OJ 注入增强（只读 DOM、稳定选择器、失败降级），必要时评估自研 API。
+4. Windows 兼容性验证与打包。
+5. 旧项目 features 迁移与重构。
 
 ## 13. 明确不做
 

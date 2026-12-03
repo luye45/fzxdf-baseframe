@@ -170,8 +170,14 @@ export class OjViewManager {
     const entry = this.tabs.get(id)
     if (!entry) return this.snapshot()
     this.tabs.delete(id)
-    if (this.owner) this.owner.contentView.removeChildView(entry.view)
-    entry.view.webContents.close()
+    if (this.owner && this.owner.contentView.children.includes(entry.view)) {
+      this.owner.contentView.removeChildView(entry.view)
+    }
+    try {
+      entry.view.webContents.close()
+    } catch {
+      // ignore teardown races
+    }
     if (this.activeId === id) {
       this.activeId = this.tabs.keys().next().value ?? null
       if (!this.activeId) return this.open(OJ_HOME)
